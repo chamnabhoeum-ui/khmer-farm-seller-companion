@@ -1,5 +1,5 @@
 import { ID, Permission, Query, Role } from 'react-native-appwrite';
-import { tablesDB, DATABASE_ID, PRODUCTS_TABLE_ID } from './appwrite';
+import { tablesDB, storage, DATABASE_ID, PRODUCTS_TABLE_ID, PHOTOS_BUCKET_ID, ENDPOINT, PROJECT_ID } from './appwrite';
 
 export async function listProducts(userId) {
   const response = await tablesDB.listRows({
@@ -22,4 +22,31 @@ export async function createProduct(userId, data) {
       Permission.delete(Role.user(userId)),
     ],
   });
+}
+export async function uploadPhoto(userId, asset) {
+  let size = asset.fileSize;
+  if (!size) {
+    const blob = await (await fetch(asset.uri)).blob();
+    size = blob.size;
+  }
+  const file = await storage.createFile({
+    bucketId: PHOTOS_BUCKET_ID,
+    fileId: ID.unique(),
+    file: {
+      name: asset.fileName || `photo-${Date.now()}.jpg`,
+      type: asset.mimeType || 'image/jpeg',
+      size,
+      uri: asset.uri,
+    },
+    permissions: [
+      Permission.read(Role.any()),
+      Permission.update(Role.user(userId)),
+      Permission.delete(Role.user(userId)),
+    ],
+  });
+  return file.$id;
+}
+
+export function photoUrl(fileId) {
+  return `${ENDPOINT}/storage/buckets/${PHOTOS_BUCKET_ID}/files/${fileId}/view?project=${PROJECT_ID}`;
 }

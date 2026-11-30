@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Text, View, Pressable, ScrollView, StyleSheet } from 'react-native';
+import { Text, View, Pressable, ScrollView, Image, Alert, StyleSheet } from 'react-native';
 import TextField from '../../components/TextField';
 import PrimaryButton from '../../components/PrimaryButton';
 import { colors } from '../../constants/theme';
@@ -28,6 +28,7 @@ export default function AddProductScreen({ navigation }) {
   const [price, setPrice] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [photo, setPhoto] = useState(null);
 
   async function save() {
     setError('');
@@ -36,12 +37,28 @@ export default function AddProductScreen({ navigation }) {
     if (isNaN(priceNumber) || priceNumber < 0) return setError('Please enter a valid price.');
     setBusy(true);
     try {
-      await createProduct(user.$id, { name: name.trim(), category, unit, price: priceNumber });
+      const data = { name: name.trim(), category, unit, price: priceNumber };
+      if (photo) data.photoId = await uploadPhoto(user.$id, photo);
+      await createProduct(user.$id, data);
       navigation.goBack();
     } catch (e) {
       setError(e.message);
       setBusy(false);
     }
+  }
+  async function takePhoto() {
+    const perm = await ImagePicker.requestCameraPermissionsAsync();
+    if (!perm.granted) {
+      Alert.alert('Camera permission needed', 'Please allow camera access to take a product photo.');
+      return;
+    }
+    const result = await ImagePicker.launchCameraAsync({ quality: 0.6 });
+    if (!result.canceled) setPhoto(result.assets[0]);
+  }
+
+  async function chooseFromGallery() {
+    const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.6 });
+    if (!result.canceled) setPhoto(result.assets[0]);
   }
 
   return (
@@ -58,6 +75,17 @@ export default function AddProductScreen({ navigation }) {
         placeholder="0.00"
         keyboardType="decimal-pad"
       />
+      {photo ? (
+        <Image source={{ uri: photo.uri }} style={styles.preview} />
+      ) : (
+        <View style={[styles.preview, styles.previewEmpty]}>
+          <Text style={styles.previewText}>No photo yet</Text>
+        </View>
+      )}
+      <View style={styles.photoButtons}>
+        <View style={{ flex: 1 }}><PrimaryButton title="Take photo" variant="outlined" onPress={takePhoto} /></View>
+        <View style={{ flex: 1 }}><PrimaryButton title="Gallery" variant="outlined" onPress={chooseFromGallery} /></View>
+      </View>
       {error ? <Text style={styles.error}>{error}</Text> : null}
       <PrimaryButton title={busy ? 'Saving...' : 'Save product'} onPress={busy ? undefined : save} />
     </ScrollView>
@@ -73,4 +101,8 @@ const styles = StyleSheet.create({
   chipText: { fontSize: 14, fontWeight: '600', color: colors.text },
   chipTextActive: { color: '#FFFFFF' },
   error: { color: colors.danger, fontSize: 14 },
+  preview: { height: 180, width: '100%', borderRadius: 16 },
+  previewEmpty: { backgroundColor: colors.placeholder, alignItems: 'center', justifyContent: 'center' },
+  previewText: { color: colors.textMuted },
+  photoButtons: { flexDirection: 'row', gap: 12 },
 });
