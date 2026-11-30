@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { View, Text, FlatList, ActivityIndicator, StyleSheet } from 'react-native';
-import { useFocusEffect } from '@react-navigation/native';;
+import { useFocusEffect } from '@react-navigation/native';
 import ProductCard from '../../components/ProductCard';
 import PrimaryButton from '../../components/PrimaryButton';
 import { colors } from '../../constants/theme';
