@@ -5,7 +5,7 @@ import ProductCard from '../../components/ProductCard';
 import PrimaryButton from '../../components/PrimaryButton';
 import { colors } from '../../constants/theme';
 import { useAuth } from '../../hooks/AuthContext';
-import { listProducts } from '../../services/products';
+import { listProducts, photoUrl } from '../../services/products';
 
 export default function ProductsScreen({ navigation }) {
   const { user } = useAuth();
@@ -41,7 +41,14 @@ export default function ProductsScreen({ navigation }) {
           data={products}
           keyExtractor={(item) => item.$id}
           contentContainerStyle={{ gap: 12 }}
-          renderItem={({ item }) => <ProductCard name={item.name} price={item.price} unit={item.unit} />}
+          renderItem={({ item }) => (
+            <ProductCard
+              name={item.name}
+              price={item.price}
+              unit={item.unit}
+              photoUri={item.photoId ? photoUrl(item.photoId) : null}
+            />
+          )}
           ListEmptyComponent={<Text style={styles.empty}>No products yet. Tap "Add product" to create your first one.</Text>}
         />
       )}

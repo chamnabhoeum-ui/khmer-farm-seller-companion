@@ -1,10 +1,10 @@
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, Image, StyleSheet } from 'react-native';
 import { colors, radius } from '../constants/theme';
 
-export default function ProductCard({ name, price, unit, stock }) {
+export default function ProductCard({ name, price, unit, stock, photoUri }) {
   return (
     <View style={styles.card}>
-      <View style={styles.photo} />
+      {photoUri ? <Image source={{ uri: photoUri }} style={styles.photo} /> : <View style={styles.photo} />}
       <View style={styles.info}>
         <Text style={styles.name}>{name}</Text>
         <Text style={styles.price}>${price.toFixed(2)} / {unit}</Text>

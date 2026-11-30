@@ -4,7 +4,8 @@ import TextField from '../../components/TextField';
 import PrimaryButton from '../../components/PrimaryButton';
 import { colors } from '../../constants/theme';
 import { useAuth } from '../../hooks/AuthContext';
-import { createProduct } from '../../services/products';
+import { createProduct, uploadPhoto } from '../../services/products';
+import * as ImagePicker from 'expo-image-picker';
 
 const CATEGORIES = ['Fruit', 'Vegetables', 'Handmade', 'Other'];
 const UNITS = ['kg', 'piece', 'bag', 'bunch'];
