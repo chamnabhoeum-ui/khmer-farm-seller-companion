@@ -44,6 +44,7 @@ export default function ProductDetailScreen({ route, navigation }) {
       <Text style={styles.name}>{product.name}</Text>
       <Text style={styles.price}>${product.price.toFixed(2)} / {product.unit}</Text>
       <Text style={styles.muted}>Category: {product.category}</Text>
+      {product.description ? <Text style={styles.body}>{product.description}</Text> : null}
       {product.latitude != null ? (
         <View style={{ gap: 8 }}>
           <Text style={styles.muted}>
@@ -64,4 +65,5 @@ const styles = StyleSheet.create({
   name: { fontSize: 26, fontWeight: '700', color: colors.text },
   price: { fontSize: 20, fontWeight: '600', color: colors.primaryDark },
   muted: { fontSize: 15, color: colors.textMuted },
+  body: { fontSize: 16, color: colors.text },
 });

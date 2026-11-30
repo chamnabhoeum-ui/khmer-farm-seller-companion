@@ -32,6 +32,11 @@ export function AuthProvider({ children }) {
     setUser(null);
   }
 
+    async function saveContact(phone, telegram) {
+    await account.updatePrefs({ prefs: { phone, telegram } });
+    setUser(await account.get());
+  }
+
   return (
     <AuthContext.Provider value={{ user, loading, signUp, logIn, logOut }}>
       {children}

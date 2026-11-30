@@ -32,6 +32,7 @@ export default function AddProductScreen({ navigation }) {
   const [busy, setBusy] = useState(false);
   const [photo, setPhoto] = useState(null);
   const [place, setPlace] = useState(null);
+  const [description, setDescription] = useState('');
 
   async function save() {
     setError('');
@@ -40,7 +41,7 @@ export default function AddProductScreen({ navigation }) {
     if (isNaN(priceNumber) || priceNumber < 0) return setError('Please enter a valid price.');
     setBusy(true);
     try {
-      const data = { name: name.trim(), category, unit, price: priceNumber };
+      const data = { name: name.trim(), category, unit, price: priceNumber, description: description.trim() };
       if (photo) data.photoId = await uploadPhoto(user.$id, photo);
       if (place) {
         data.latitude = place.latitude;
@@ -101,6 +102,7 @@ export default function AddProductScreen({ navigation }) {
         placeholder="0.00"
         keyboardType="decimal-pad"
       />
+      <TextField label="Description (optional)" value={description} onChangeText={setDescription} placeholder="e.g. Sweet, picked this morning" maxLength={300} />
       <PrimaryButton title="Use my location" variant="outlined" onPress={useMyLocation} />
       {place ? <Text style={styles.placeText}>Location saved: {place.label}</Text> : null}
 
