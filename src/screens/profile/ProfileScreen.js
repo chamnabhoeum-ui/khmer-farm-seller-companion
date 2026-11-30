@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Text, ScrollView, StyleSheet, View, Image, Pressable, Alert } from 'react-native';
+import { Text, ScrollView, StyleSheet, View, Image, Pressable, Alert, Modal } from 'react-native';
 import PrimaryButton from '../../components/PrimaryButton';
 import TextField from '../../components/TextField';
 import { colors } from '../../constants/theme';
@@ -13,6 +13,7 @@ export default function ProfileScreen() {
   const [telegram, setTelegram] = useState(user?.prefs?.telegram || '');
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
+  const [viewing, setViewing] = useState(false);
 
   async function save() {
     setBusy(true);
@@ -64,7 +65,9 @@ export default function ProfileScreen() {
       <Text style={styles.title}>Profile</Text>
       <View style={styles.avatarWrap}>
         {user?.prefs?.avatarId ? (
-          <Image source={{ uri: photoUrl(user.prefs.avatarId) }} style={styles.avatar} />
+          <Pressable onPress={() => setViewing(true)}>
+            <Image source={{ uri: photoUrl(user.prefs.avatarId) }} style={styles.avatar} />
+          </Pressable>
         ) : (
           <View style={[styles.avatar, styles.avatarEmpty]}>
             <Text style={styles.initial}>{user?.name?.[0]?.toUpperCase()}</Text>
@@ -82,6 +85,13 @@ export default function ProfileScreen() {
       {message ? <Text style={styles.message}>{message}</Text> : null}
       <PrimaryButton title={busy ? 'Saving...' : 'Save contact info'} onPress={busy ? undefined : save} />
       <PrimaryButton title="Log out" variant="outlined" onPress={logOut} />
+      {user?.prefs?.avatarId ? (
+        <Modal visible={viewing} transparent animationType="fade" onRequestClose={() => setViewing(false)}>
+          <Pressable style={styles.overlay} onPress={() => setViewing(false)}>
+            <Image source={{ uri: photoUrl(user.prefs.avatarId) }} style={styles.bigPhoto} resizeMode="contain" />
+          </Pressable>
+        </Modal>
+      ) : null}
     </ScrollView>
   );
 }
@@ -98,4 +108,6 @@ const styles = StyleSheet.create({
   initial: { fontSize: 44, fontWeight: '700', color: colors.primaryDark },
   editLink: { alignSelf: 'center', paddingVertical: 6, paddingHorizontal: 12 },
   editText: { fontSize: 16, fontWeight: '600', color: colors.primary },
+  overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.9)', justifyContent: 'center', alignItems: 'center' },
+  bigPhoto: { width: '100%', height: '80%' },
 });
