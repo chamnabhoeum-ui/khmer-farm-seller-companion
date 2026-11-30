@@ -3,6 +3,7 @@ import AppNavigator from './src/navigation/AppNavigator';
 import AuthScreen from './src/screens/setup/AuthScreen';
 import { AuthProvider, useAuth } from './src/hooks/AuthContext';
 import { colors } from './src/constants/theme';
+import { LanguageProvider } from './src/hooks/LanguageContext';
 
 function Root() {
   const { user, loading } = useAuth();
@@ -20,8 +21,10 @@ function Root() {
 
 export default function App() {
   return (
-    <AuthProvider>
-      <Root />
-    </AuthProvider>
+    <LanguageProvider>
+      <AuthProvider>
+        <Root />
+      </AuthProvider>
+    </LanguageProvider>
   );
 }

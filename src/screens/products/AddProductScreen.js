@@ -7,9 +7,11 @@ import { useAuth } from '../../hooks/AuthContext';
 import { createProduct, uploadPhoto } from '../../services/products';
 import * as ImagePicker from 'expo-image-picker';
 import * as Location from 'expo-location'; 
+import { useLanguage } from '../../hooks/LanguageContext';
 
 const CATEGORIES = ['Fruit', 'Vegetables', 'Handmade', 'Other'];
 const UNITS = ['kg', 'piece', 'bag', 'bunch'];
+const { t } = useLanguage()
 
 function Chips({ options, value, onChange }) {
   return (
@@ -102,8 +104,8 @@ export default function AddProductScreen({ navigation }) {
         placeholder="0.00"
         keyboardType="decimal-pad"
       />
-      <TextField label="Description (optional)" value={description} onChangeText={setDescription} placeholder="e.g. Sweet, picked this morning" maxLength={300} />
-      <PrimaryButton title="Use my location" variant="outlined" onPress={useMyLocation} />
+      <TextField label={t('descriptionOptional')} value={description} onChangeText={setDescription} placeholder="e.g. Sweet, picked this morning" maxLength={300} />
+      <PrimaryButton title={t('useLocation')} variant="outlined" onPress={useMyLocation} />
       {place ? <Text style={styles.placeText}>Location saved: {place.label}</Text> : null}
 
       {photo ? (
@@ -114,11 +116,11 @@ export default function AddProductScreen({ navigation }) {
         </View>
       )}
       <View style={styles.photoButtons}>
-        <View style={{ flex: 1 }}><PrimaryButton title="Take photo" variant="outlined" onPress={takePhoto} /></View>
-        <View style={{ flex: 1 }}><PrimaryButton title="Gallery" variant="outlined" onPress={chooseFromGallery} /></View>
+        <View style={{ flex: 1 }}><PrimaryButton 	title={t('takePhoto')} variant="outlined" onPress={takePhoto} /></View>
+        <View style={{ flex: 1 }}><PrimaryButton title={t('chooseGallery')} variant="outlined" onPress={chooseFromGallery} /></View>
       </View>
       {error ? <Text style={styles.error}>{error}</Text> : null}
-      <PrimaryButton title={busy ? 'Saving...' : 'Save product'} onPress={busy ? undefined : save} />
+      <PrimaryButton title={busy ? t('saving') : t('saveProduct')} onPress={busy ? undefined : save} />
     </ScrollView>
   );
 }

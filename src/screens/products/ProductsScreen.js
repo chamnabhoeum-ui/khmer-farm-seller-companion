@@ -6,12 +6,14 @@ import PrimaryButton from '../../components/PrimaryButton';
 import { colors } from '../../constants/theme';
 import { useAuth } from '../../hooks/AuthContext';
 import { listProducts, photoUrl } from '../../services/products';
+import { useLanguage } from '../../hooks/LanguageContext';
 
 export default function ProductsScreen({ navigation }) {
   const { user } = useAuth();
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const { t } = useLanguage();
 
   useFocusEffect(
     useCallback(() => {
@@ -46,16 +48,16 @@ export default function ProductsScreen({ navigation }) {
               <ProductCard
                 name={item.name}
                 price={item.price}
-                unit={item.unit}
+               	unit={t('unit_' + item.unit)}
                 photoUri={item.photoId ? photoUrl(item.photoId) : null}
                 location={item.latitude != null ? `${item.latitude.toFixed(3)}, ${item.longitude.toFixed(3)}` : null}
               />
             </Pressable>
           )}
-          ListEmptyComponent={<Text style={styles.empty}>No products yet. Tap "Add product" to create your first one.</Text>}
+          ListEmptyComponent={<Text style={styles.empty}>{t('noProducts')}. Tap {t('addProduct')} to create your first one.</Text>}
         />
       )}
-      <PrimaryButton title="Add product" onPress={() => navigation.navigate('AddProduct')} />
+      <PrimaryButton title={t('addProduct')} onPress={() => navigation.navigate('AddProduct')} />
     </View>
   );
 }
