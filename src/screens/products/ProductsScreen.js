@@ -7,7 +7,7 @@ import { colors } from '../../constants/theme';
 import { useAuth } from '../../hooks/AuthContext';
 import { listProducts } from '../../services/products';
 
-export default function ProductsScreen() {
+export default function ProductsScreen({ navigation }) {
   const { user } = useAuth();
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -33,7 +33,6 @@ export default function ProductsScreen() {
   );
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>My products</Text>
       {error ? <Text style={styles.error}>{error}</Text> : null}
       {loading ? (
         <ActivityIndicator size="large" color={colors.primary} />
@@ -46,7 +45,7 @@ export default function ProductsScreen() {
           ListEmptyComponent={<Text style={styles.empty}>No products yet. Tap "Add product" to create your first one.</Text>}
         />
       )}
-      <PrimaryButton title="Add product" onPress={() => {}} />
+      <PrimaryButton title="Add product" onPress={() => navigation.navigate('AddProduct')} />
     </View>
   );
 }
