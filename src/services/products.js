@@ -50,3 +50,16 @@ export async function uploadPhoto(userId, asset) {
 export function photoUrl(fileId) {
   return `${ENDPOINT}/storage/buckets/${PHOTOS_BUCKET_ID}/files/${fileId}/view?project=${PROJECT_ID}`;
 }
+
+export async function deleteProduct(product) {
+  await tablesDB.deleteRow({
+    databaseId: DATABASE_ID,
+    tableId: PRODUCTS_TABLE_ID,
+    rowId: product.$id,
+  });
+  if (product.photoId) {
+    try {
+      await storage.deleteFile({ bucketId: PHOTOS_BUCKET_ID, fileId: product.photoId });
+    } catch (e) {}
+  }
+}

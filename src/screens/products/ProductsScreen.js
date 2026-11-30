@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { View, Text, FlatList, ActivityIndicator, StyleSheet } from 'react-native';
+import { View, Text, FlatList, ActivityIndicator, StyleSheet, Pressable } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import ProductCard from '../../components/ProductCard';
 import PrimaryButton from '../../components/PrimaryButton';
@@ -42,13 +42,15 @@ export default function ProductsScreen({ navigation }) {
           keyExtractor={(item) => item.$id}
           contentContainerStyle={{ gap: 12 }}
           renderItem={({ item }) => (
-            <ProductCard
-              name={item.name}
-              price={item.price}
-              unit={item.unit}
-              photoUri={item.photoId ? photoUrl(item.photoId) : null}
-              location={item.latitude != null ? `${item.latitude.toFixed(3)}, ${item.longitude.toFixed(3)}` : null}
-            />
+            <Pressable onPress={() => navigation.navigate('ProductDetail', { product: item })}>
+              <ProductCard
+                name={item.name}
+                price={item.price}
+                unit={item.unit}
+                photoUri={item.photoId ? photoUrl(item.photoId) : null}
+                location={item.latitude != null ? `${item.latitude.toFixed(3)}, ${item.longitude.toFixed(3)}` : null}
+              />
+            </Pressable>
           )}
           ListEmptyComponent={<Text style={styles.empty}>No products yet. Tap "Add product" to create your first one.</Text>}
         />
