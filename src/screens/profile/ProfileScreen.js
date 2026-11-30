@@ -14,10 +14,12 @@ export default function ProfileScreen() {
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const [viewing, setViewing] = useState(false);
+  const [editing, setEditing] = useState(false);
 
   async function save() {
     setBusy(true);
     setMessage('');
+    setEditing(false);
     try {
       await saveContact(phone.trim(), telegram.trim());
       setMessage('Contact info saved.');
@@ -35,6 +37,13 @@ export default function ProfileScreen() {
     ]);
   }
 
+  function cancelEdit() {
+    setPhone(user?.prefs?.phone || '');
+    setTelegram(user?.prefs?.telegram || '');
+    setMessage('');
+    setEditing(false);
+  }
+ 
   async function pickAvatar(fromCamera) {
     const perm = fromCamera
       ? await ImagePicker.requestCameraPermissionsAsync()
@@ -62,7 +71,12 @@ export default function ProfileScreen() {
 
   return (
     <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
-      <Text style={styles.title}>Profile</Text>
+        <View style={styles.titleRow}>
+        <Text style={styles.title}>Profile</Text>
+        <Pressable onPress={editing ? cancelEdit : () => setEditing(true)} hitSlop={10}>
+          <Text style={styles.editBtn}>{editing ? 'Cancel' : 'Edit'}</Text>
+        </Pressable>
+      </View>
       <View style={styles.avatarWrap}>
         {user?.prefs?.avatarId ? (
           <Pressable onPress={() => setViewing(true)}>
@@ -74,16 +88,29 @@ export default function ProfileScreen() {
           </View>
         )}
       </View>
-      <Pressable onPress={editPhoto} style={styles.editLink}>
-        <Text style={styles.editText}>{user?.prefs?.avatarId ? 'Edit photo' : 'Add photo'}</Text>
-      </Pressable>
+      {editing ? (
+        <Pressable onPress={editPhoto} style={styles.editLink}>
+          <Text style={styles.editText}>{user?.prefs?.avatarId ? 'Edit photo' : 'Add photo'}</Text>
+        </Pressable>
+      ) : null}
       <Text style={styles.name}>{user?.name}</Text>
       <Text style={styles.email}>{user?.email}</Text>
 
-      <TextField label="Phone number" value={phone} onChangeText={setPhone} placeholder="e.g. 012 345 678" keyboardType="phone-pad" />
-      <TextField label="Telegram username" value={telegram} onChangeText={setTelegram} placeholder="@username" autoCapitalize="none" />
+      {editing ? (
+        <>
+          <TextField label="Phone number" value={phone} onChangeText={setPhone} placeholder="e.g. 012 345 678" keyboardType="phone-pad" />
+          <TextField label="Telegram username" value={telegram} onChangeText={setTelegram} placeholder="@username" autoCapitalize="none" />
+          <PrimaryButton title={busy ? 'Saving...' : 'Save contact info'} onPress={busy ? undefined : save} />
+        </>
+      ) : (
+        <View style={styles.contactCard}>
+          <Text style={styles.label}>Phone number</Text>
+          <Text style={styles.value}>{user?.prefs?.phone || 'Not set'}</Text>
+          <Text style={styles.label}>Telegram</Text>
+          <Text style={styles.value}>{user?.prefs?.telegram || 'Not set'}</Text>
+        </View>
+      )}
       {message ? <Text style={styles.message}>{message}</Text> : null}
-      <PrimaryButton title={busy ? 'Saving...' : 'Save contact info'} onPress={busy ? undefined : save} />
       <PrimaryButton title="Log out" variant="outlined" onPress={logOut} />
       {user?.prefs?.avatarId ? (
         <Modal visible={viewing} transparent animationType="fade" onRequestClose={() => setViewing(false)}>
@@ -110,4 +137,11 @@ const styles = StyleSheet.create({
   editText: { fontSize: 16, fontWeight: '600', color: colors.primary },
   overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.9)', justifyContent: 'center', alignItems: 'center' },
   bigPhoto: { width: '100%', height: '80%' },
+  titleRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  editBtn: { fontSize: 17, fontWeight: '600', color: colors.primary },
+  contactCard: { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, borderRadius: 14, padding: 14, gap: 4 },
+  label: { fontSize: 13, color: colors.textMuted },
+  value: { fontSize: 17, fontWeight: '600', color: colors.text, marginBottom: 8 },
+  name: { fontSize: 20, fontWeight: '600', color: colors.text, textAlign: 'center' },
+  email: { fontSize: 15, color: colors.textMuted, marginBottom: 8, textAlign: 'center' },
 });
