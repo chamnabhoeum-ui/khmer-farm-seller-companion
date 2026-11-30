@@ -1,12 +1,14 @@
 import { useState } from 'react';
-import { Text, ScrollView, StyleSheet } from 'react-native';
+import { Text, ScrollView, StyleSheet, View, Image, Pressable, Alert } from 'react-native';
 import PrimaryButton from '../../components/PrimaryButton';
 import TextField from '../../components/TextField';
 import { colors } from '../../constants/theme';
 import { useAuth } from '../../hooks/AuthContext';
+import * as ImagePicker from 'expo-image-picker';
+import { uploadPhoto, photoUrl } from '../../services/products';
 
 export default function ProfileScreen() {
-  const { user, logOut, saveContact } = useAuth();
+  const { user, logOut, saveContact, saveAvatar } = useAuth();
   const [phone, setPhone] = useState(user?.prefs?.phone || '');
   const [telegram, setTelegram] = useState(user?.prefs?.telegram || '');
   const [message, setMessage] = useState('');
@@ -24,10 +26,54 @@ export default function ProfileScreen() {
       setBusy(false);
     }
   }
+  function editPhoto() {
+    Alert.alert('Profile photo', 'Choose where the photo comes from', [
+      { text: 'Take photo', onPress: () => pickAvatar(true) },
+      { text: 'Choose from gallery', onPress: () => pickAvatar(false) },
+      { text: 'Cancel', style: 'cancel' },
+    ]);
+  }
+
+  async function pickAvatar(fromCamera) {
+    const perm = fromCamera
+      ? await ImagePicker.requestCameraPermissionsAsync()
+      : await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!perm.granted) {
+      setMessage('Permission is needed to choose a photo.');
+      return;
+    }
+    const opts = { allowsEditing: true, aspect: [1, 1], quality: 0.6 };
+    const result = fromCamera
+      ? await ImagePicker.launchCameraAsync(opts)
+      : await ImagePicker.launchImageLibraryAsync(opts);
+    if (result.canceled) return;
+    setBusy(true);
+    setMessage('');
+    try {
+      const fileId = await uploadPhoto(user.$id, result.assets[0]);
+      await saveAvatar(fileId);
+    } catch (e) {
+      setMessage(e.message);
+    } finally {
+      setBusy(false);
+    }
+  }
 
   return (
     <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
       <Text style={styles.title}>Profile</Text>
+      <View style={styles.avatarWrap}>
+        {user?.prefs?.avatarId ? (
+          <Image source={{ uri: photoUrl(user.prefs.avatarId) }} style={styles.avatar} />
+        ) : (
+          <View style={[styles.avatar, styles.avatarEmpty]}>
+            <Text style={styles.initial}>{user?.name?.[0]?.toUpperCase()}</Text>
+          </View>
+        )}
+      </View>
+      <Pressable onPress={editPhoto} style={styles.editLink}>
+        <Text style={styles.editText}>{user?.prefs?.avatarId ? 'Edit photo' : 'Add photo'}</Text>
+      </Pressable>
       <Text style={styles.name}>{user?.name}</Text>
       <Text style={styles.email}>{user?.email}</Text>
 
@@ -46,4 +92,10 @@ const styles = StyleSheet.create({
   name: { fontSize: 20, fontWeight: '600', color: colors.text },
   email: { fontSize: 15, color: colors.textMuted, marginBottom: 8 },
   message: { color: colors.textMuted, fontSize: 14 },
+  avatarWrap: { alignItems: 'center' },
+  avatar: { width: 110, height: 110, borderRadius: 55 },
+  avatarEmpty: { backgroundColor: colors.chipGreen, alignItems: 'center', justifyContent: 'center' },
+  initial: { fontSize: 44, fontWeight: '700', color: colors.primaryDark },
+  editLink: { alignSelf: 'center', paddingVertical: 6, paddingHorizontal: 12 },
+  editText: { fontSize: 16, fontWeight: '600', color: colors.primary },
 });

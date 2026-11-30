@@ -32,13 +32,18 @@ export function AuthProvider({ children }) {
     setUser(null);
   }
 
-    async function saveContact(phone, telegram) {
-    await account.updatePrefs({ prefs: { phone, telegram } });
+  async function saveContact(phone, telegram) {
+    await account.updatePrefs({ prefs: { ...user.prefs, phone, telegram } });
+    setUser(await account.get());
+  }
+
+  async function saveAvatar(avatarId) {
+    await account.updatePrefs({ prefs: { ...user.prefs, avatarId } });
     setUser(await account.get());
   }
 
   return (
-    <AuthContext.Provider value={{ user, loading, signUp, logIn, logOut }}>
+    <AuthContext.Provider value={{ user, loading, signUp, logIn, logOut, saveContact, saveAvatar }}>
       {children}
     </AuthContext.Provider>
   );
