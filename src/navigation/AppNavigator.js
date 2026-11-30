@@ -12,7 +12,7 @@ export default function AppNavigator() {
       <Tab.Navigator screenOptions={{ tabBarActiveTintColor: '#2F7D4F' }}>
         <Tab.Screen name="Products" component={ProductsStack} options={{ headerShown: false }} />
         <Tab.Screen name="Sales" component={SalesScreen} />
-        <Tab.Screen name="Profile" component={ProfileScreen} />
+        <Tab.Screen name="Settings" component={ProfileScreen} />
       </Tab.Navigator>
     </NavigationContainer>
   );

@@ -37,6 +37,13 @@ export default function ProfileScreen() {
     ]);
   }
 
+  function confirmLogOut() {
+    Alert.alert('Log out', 'Are you sure you want to log out?', [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Log out', style: 'destructive', onPress: logOut },
+    ]);
+  }
+
   function cancelEdit() {
     setPhone(user?.prefs?.phone || '');
     setTelegram(user?.prefs?.telegram || '');
@@ -111,7 +118,7 @@ export default function ProfileScreen() {
         </View>
       )}
       {message ? <Text style={styles.message}>{message}</Text> : null}
-      <PrimaryButton title="Log out" variant="outlined" onPress={logOut} />
+      <PrimaryButton title="Log out" variant="outlined" onPress={confirmLogOut} />
       {user?.prefs?.avatarId ? (
         <Modal visible={viewing} transparent animationType="fade" onRequestClose={() => setViewing(false)}>
           <Pressable style={styles.overlay} onPress={() => setViewing(false)}>
