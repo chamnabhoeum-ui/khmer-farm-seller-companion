@@ -47,6 +47,7 @@ export default function ProductsScreen({ navigation }) {
               price={item.price}
               unit={item.unit}
               photoUri={item.photoId ? photoUrl(item.photoId) : null}
+              location={item.latitude != null ? `${item.latitude.toFixed(3)}, ${item.longitude.toFixed(3)}` : null}
             />
           )}
           ListEmptyComponent={<Text style={styles.empty}>No products yet. Tap "Add product" to create your first one.</Text>}

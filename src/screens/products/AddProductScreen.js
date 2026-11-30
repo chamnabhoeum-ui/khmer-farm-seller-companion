@@ -6,6 +6,7 @@ import { colors } from '../../constants/theme';
 import { useAuth } from '../../hooks/AuthContext';
 import { createProduct, uploadPhoto } from '../../services/products';
 import * as ImagePicker from 'expo-image-picker';
+import * as Location from 'expo-location'; 
 
 const CATEGORIES = ['Fruit', 'Vegetables', 'Handmade', 'Other'];
 const UNITS = ['kg', 'piece', 'bag', 'bunch'];
@@ -30,6 +31,7 @@ export default function AddProductScreen({ navigation }) {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [photo, setPhoto] = useState(null);
+  const [place, setPlace] = useState(null);
 
   async function save() {
     setError('');
@@ -40,6 +42,10 @@ export default function AddProductScreen({ navigation }) {
     try {
       const data = { name: name.trim(), category, unit, price: priceNumber };
       if (photo) data.photoId = await uploadPhoto(user.$id, photo);
+      if (place) {
+        data.latitude = place.latitude;
+        data.longitude = place.longitude;
+      }
       await createProduct(user.$id, data);
       navigation.goBack();
     } catch (e) {
@@ -47,6 +53,25 @@ export default function AddProductScreen({ navigation }) {
       setBusy(false);
     }
   }
+
+    async function useMyLocation() {
+    const perm = await Location.requestForegroundPermissionsAsync();
+    if (!perm.granted) {
+      Alert.alert('Location permission needed', 'Please allow location access to tag where your product comes from.');
+      return;
+    }
+    const pos = await Location.getCurrentPositionAsync({});
+    const { latitude, longitude } = pos.coords;
+    let label = `${latitude.toFixed(4)}, ${longitude.toFixed(4)}`;
+    try {
+      const [addr] = await Location.reverseGeocodeAsync({ latitude, longitude });
+      if (addr) {
+        label = [addr.district || addr.subregion, addr.region].filter(Boolean).join(', ') || label;
+      }
+    } catch (e) {}
+    setPlace({ latitude, longitude, label });
+  }
+
   async function takePhoto() {
     const perm = await ImagePicker.requestCameraPermissionsAsync();
     if (!perm.granted) {
@@ -76,6 +101,9 @@ export default function AddProductScreen({ navigation }) {
         placeholder="0.00"
         keyboardType="decimal-pad"
       />
+      <PrimaryButton title="Use my location" variant="outlined" onPress={useMyLocation} />
+      {place ? <Text style={styles.placeText}>Location saved: {place.label}</Text> : null}
+
       {photo ? (
         <Image source={{ uri: photo.uri }} style={styles.preview} />
       ) : (
@@ -106,4 +134,5 @@ const styles = StyleSheet.create({
   previewEmpty: { backgroundColor: colors.placeholder, alignItems: 'center', justifyContent: 'center' },
   previewText: { color: colors.textMuted },
   photoButtons: { flexDirection: 'row', gap: 12 },
+  placeText: { color: colors.textMuted, fontSize: 14 },
 });
