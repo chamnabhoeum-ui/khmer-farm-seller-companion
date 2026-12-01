@@ -1,5 +1,9 @@
 export const translations = {
   en: {
+    myProducts: 'My Products',
+    addProduct: 'Add Product',
+    productDetail: 'Product Detail',
+    soldProducts: 'Sold Products',
     products: 'Products',
     sales: 'Sales',
     profile: 'Profile',
@@ -45,8 +49,14 @@ export const translations = {
     validPrice: 'Please enter a valid price.',
     locationSaved: 'Location saved:',
     noPhotoYet: 'No photo yet',
+    emptyProducts: 'No products yet. Tap "Add product" to create your first one.',
+    location: 'Location',          
   },
   km: {
+    myProducts: 'បញ្ជីផលិតផល',
+    addProduct: 'បន្ថែមផលិតផល',
+    productDetail: 'ព័ត៌មានលម្អិតផលិតផល',
+    soldProducts: 'ផលិតផលដែលបានលក់',
     products: 'ផលិតផល',
     sales: 'ការលក់',
     profile: 'ប្រវត្តិរូប',
@@ -71,7 +81,7 @@ export const translations = {
     addProduct: 'បន្ថែមផលិតផល',
     noProducts: 'មិនទាន់មានផលិតផលទេ',
     gallery: 'រូបភាពក្នុងទូរស័ព្ទ',
-    useLocation: 'ប្រើទីតាំងរបស់ខ្ញុំ',
+    useLocation: 'ប្រើទីតាំងទីនេះ',
     productName: 'ឈ្មោះផលិតផល',
     category: 'ប្រភេទ',
     unit: 'ឯកតា',
@@ -92,6 +102,7 @@ export const translations = {
     validPrice: 'សូមបញ្ចូលតម្លៃឱ្យបានត្រឹមត្រូវ។',
     locationSaved: 'បានរក្សាទុកទីតាំង៖',
     noPhotoYet: 'មិនទាន់មានរូបភាព',
-
+    emptyProducts: 'មិនទាន់មានផលិតផលទេ។ ចុច "បន្ថែមផលិតផល" ដើម្បីបង្កើតផលិតផលដំបូងរបស់អ្នក។',
+    location: 'ទីតាំង',  
   },
 };
