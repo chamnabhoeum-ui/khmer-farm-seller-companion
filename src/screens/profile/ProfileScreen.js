@@ -1,22 +1,50 @@
-import { useState } from 'react';
-import { Text, ScrollView, StyleSheet, View, Image, Pressable, Alert, Modal } from 'react-native';
+import { useEffect, useMemo, useState } from 'react';
+import { Text, ScrollView, StyleSheet, View, Image, Pressable, Alert, Modal, Switch } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import * as ImagePicker from 'expo-image-picker';
 import PrimaryButton from '../../components/PrimaryButton';
 import TextField from '../../components/TextField';
-import { colors } from '../../constants/theme';
 import { useAuth } from '../../hooks/AuthContext';
-import * as ImagePicker from 'expo-image-picker';
-import { uploadPhoto, photoUrl } from '../../services/products';
 import { useLanguage } from '../../hooks/LanguageContext';
+import { useTheme } from '../../hooks/ThemeContext';
+import { uploadPhoto, photoUrl } from '../../services/products';
+import { getNotificationsEnabled, setNotificationsEnabled } from '../../services/notifications';
+
+function SettingRow({ icon, label, right, onPress, last, styles, colors }) {
+  const content = (
+    <View style={[styles.settingRow, !last && styles.settingDivider]}>
+      <View style={styles.iconBox}>
+        <Ionicons name={icon} size={20} color={colors.primaryDark} />
+      </View>
+      <Text style={styles.settingLabel}>{label}</Text>
+      {right}
+    </View>
+  );
+  return onPress ? <Pressable onPress={onPress}>{content}</Pressable> : content;
+}
 
 export default function ProfileScreen() {
   const { user, logOut, saveContact, saveAvatar } = useAuth();
+  const { lang, setLang, t } = useLanguage();
+  const { colors, dark, setDark } = useTheme();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
+
   const [phone, setPhone] = useState(user?.prefs?.phone || '');
   const [telegram, setTelegram] = useState(user?.prefs?.telegram || '');
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const [viewing, setViewing] = useState(false);
   const [editing, setEditing] = useState(false);
-  const { lang, setLang, t } = useLanguage();
+  const [notif, setNotif] = useState(true);
+
+  useEffect(() => {
+    getNotificationsEnabled().then(setNotif);
+  }, []);
+
+  function toggleNotif(on) {
+    setNotif(on);
+    setNotificationsEnabled(on).catch(() => {});
+  }
 
   async function save() {
     setBusy(true);
@@ -24,14 +52,23 @@ export default function ProfileScreen() {
     try {
       await saveContact(phone.trim(), telegram.trim());
       setMessage(t('contactSaved'));
+      setEditing(false);
     } catch (e) {
       setMessage(e.message);
     } finally {
       setBusy(false);
     }
   }
+
+  function cancelEdit() {
+    setPhone(user?.prefs?.phone || '');
+    setTelegram(user?.prefs?.telegram || '');
+    setMessage('');
+    setEditing(false);
+  }
+
   function editPhoto() {
-    Alert.alert(t('profilePhoto'), t('chooseGallery'), [
+    Alert.alert(t('profilePhoto'), '', [
       { text: t('takePhoto'), onPress: () => pickAvatar(true) },
       { text: t('chooseGallery'), onPress: () => pickAvatar(false) },
       { text: t('cancel'), style: 'cancel' },
@@ -47,19 +84,12 @@ export default function ProfileScreen() {
   }
 
   function confirmLogOut() {
-      Alert.alert(t('logOut'), t('logOutConfirm'), [
+    Alert.alert(t('logOut'), t('logOutConfirm'), [
       { text: t('cancel'), style: 'cancel' },
       { text: t('logOut'), style: 'destructive', onPress: logOut },
     ]);
   }
 
-  function cancelEdit() {
-    setPhone(user?.prefs?.phone || '');
-    setTelegram(user?.prefs?.telegram || '');
-    setMessage('');
-    setEditing(false);
-  }
- 
   async function pickAvatar(fromCamera) {
     const perm = fromCamera
       ? await ImagePicker.requestCameraPermissionsAsync()
@@ -85,14 +115,17 @@ export default function ProfileScreen() {
     }
   }
 
+  const switchProps = { trackColor: { true: colors.primary, false: colors.border }, thumbColor: '#FFFFFF' };
+
   return (
     <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
-        <View style={styles.titleRow}>
+      <View style={styles.titleRow}>
         <Text style={styles.title}>{t('profile')}</Text>
         <Pressable onPress={editing ? cancelEdit : () => setEditing(true)} hitSlop={10}>
           <Text style={styles.editBtn}>{editing ? t('cancel') : t('edit')}</Text>
         </Pressable>
       </View>
+
       <View style={styles.avatarWrap}>
         {user?.prefs?.avatarId ? (
           <Pressable onPress={() => setViewing(true)}>
@@ -120,18 +153,61 @@ export default function ProfileScreen() {
         </>
       ) : (
         <View style={styles.contactCard}>
-          <Text style={styles.label}>{t('phone')}</Text>
-          <Text style={styles.value}>{user?.prefs?.phone || t('notSet')}</Text>
-          <Text style={styles.label}>{t('telegram')}</Text>
-          <Text style={styles.value}>{user?.prefs?.telegram || t('notSet')}</Text>
+          <View style={styles.contactRow}>
+            <Ionicons name="call-outline" size={20} color={colors.primary} />
+            <View>
+              <Text style={styles.label}>{t('phone')}</Text>
+              <Text style={styles.value}>{user?.prefs?.phone || t('notSet')}</Text>
+            </View>
+          </View>
+          <View style={styles.contactRow}>
+            <Ionicons name="paper-plane-outline" size={20} color={colors.primary} />
+            <View>
+              <Text style={styles.label}>{t('telegram')}</Text>
+              <Text style={styles.value}>{user?.prefs?.telegram || t('notSet')}</Text>
+            </View>
+          </View>
         </View>
       )}
       {message ? <Text style={styles.message}>{message}</Text> : null}
+
+      <View style={styles.sectionHeader}>
+        <Ionicons name="settings-outline" size={20} color={colors.text} />
+        <Text style={styles.sectionTitle}>{t('settings')}</Text>
+      </View>
+      <View style={styles.settingsCard}>
+        <SettingRow
+          icon="notifications-outline"
+          label={t('notifications')}
+          styles={styles}
+          colors={colors}
+          right={<Switch value={notif} onValueChange={toggleNotif} {...switchProps} />}
+        />
+        <SettingRow
+          icon={dark ? 'moon-outline' : 'sunny-outline'}
+          label={t('darkMode')}
+          styles={styles}
+          colors={colors}
+          right={<Switch value={dark} onValueChange={setDark} {...switchProps} />}
+        />
+        <SettingRow
+          last
+          icon="globe-outline"
+          label={t('language')}
+          styles={styles}
+          colors={colors}
+          onPress={chooseLanguage}
+          right={
+            <View style={styles.langRight}>
+              <Text style={styles.langValue}>{lang === 'km' ? 'ខ្មែរ' : 'English'}</Text>
+              <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+            </View>
+          }
+        />
+      </View>
+
       <PrimaryButton title={t('logOut')} variant="outlined" onPress={confirmLogOut} />
-        <Pressable style={styles.switchRow} onPress={chooseLanguage}>
-        <Text style={styles.switchLabel}>{t('language')}</Text>
-        <Text style={styles.langValue}>{lang === 'km' ? 'ខ្មែរ' : 'English'}  ›</Text>
-      </Pressable>
+
       {user?.prefs?.avatarId ? (
         <Modal visible={viewing} transparent animationType="fade" onRequestClose={() => setViewing(false)}>
           <Pressable style={styles.overlay} onPress={() => setViewing(false)}>
@@ -143,30 +219,34 @@ export default function ProfileScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { padding: 20, gap: 12, backgroundColor: colors.background },
-  title: { fontSize: 26, fontWeight: '700', color: colors.text },
-  name: { fontSize: 20, fontWeight: '600', color: colors.text, textAlign: 'center' },
-  email: { fontSize: 15, color: colors.textMuted, marginBottom: 8, textAlign: 'center' },
-  message: { color: colors.textMuted, fontSize: 14 },
-  avatarWrap: { alignItems: 'center' },
-  avatar: { width: 110, height: 110, borderRadius: 55 },
-  avatarEmpty: { backgroundColor: colors.chipGreen, alignItems: 'center', justifyContent: 'center' },
-  initial: { fontSize: 44, fontWeight: '700', color: colors.primaryDark },
-  editLink: { alignSelf: 'center', paddingVertical: 6, paddingHorizontal: 12 },
-  editText: { fontSize: 16, fontWeight: '600', color: colors.primary },
-  overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.9)', justifyContent: 'center', alignItems: 'center' },
-  bigPhoto: { width: '100%', height: '80%' },
-  titleRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  editBtn: { fontSize: 17, fontWeight: '600', color: colors.primary },
-  contactCard: { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, borderRadius: 14, padding: 14, gap: 4 },
-  label: { fontSize: 13, color: colors.textMuted },
-  value: { fontSize: 17, fontWeight: '600', color: colors.text, marginBottom: 8 },
-  langRow: { gap: 6 },
-  langBtns: { flexDirection: 'row', gap: 10 },
-  langBtn: { flex: 1, height: 44, borderRadius: 12, borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
-  langBtnOn: { borderColor: colors.primary, backgroundColor: colors.chipGreen },
-  langText: { fontSize: 16, color: colors.textMuted },
-  langTextOn: { color: colors.primaryDark, fontWeight: '600' },
-  langValue: { fontSize: 16, color: colors.primary, fontWeight: '600' },
-});
+const makeStyles = (colors) =>
+  StyleSheet.create({
+    container: { padding: 20, gap: 14, backgroundColor: colors.background, paddingBottom: 40 },
+    titleRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+    title: { fontSize: 26, fontWeight: '700', color: colors.text },
+    editBtn: { fontSize: 17, fontWeight: '600', color: colors.primary },
+    avatarWrap: { alignItems: 'center' },
+    avatar: { width: 110, height: 110, borderRadius: 55 },
+    avatarEmpty: { backgroundColor: colors.chipGreen, alignItems: 'center', justifyContent: 'center' },
+    initial: { fontSize: 44, fontWeight: '700', color: colors.primaryDark },
+    editLink: { alignSelf: 'center', paddingVertical: 6, paddingHorizontal: 12 },
+    editText: { fontSize: 16, fontWeight: '600', color: colors.primary },
+    name: { fontSize: 20, fontWeight: '600', color: colors.text, textAlign: 'center' },
+    email: { fontSize: 15, color: colors.textMuted, textAlign: 'center' },
+    message: { color: colors.textMuted, fontSize: 14 },
+    contactCard: { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, borderRadius: 16, padding: 14, gap: 14 },
+    contactRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+    label: { fontSize: 13, color: colors.textMuted },
+    value: { fontSize: 17, fontWeight: '600', color: colors.text },
+    sectionHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 6 },
+    sectionTitle: { fontSize: 18, fontWeight: '700', color: colors.text },
+    settingsCard: { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, borderRadius: 16, paddingHorizontal: 14 },
+    settingRow: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60 },
+    settingDivider: { borderBottomWidth: 1, borderBottomColor: colors.border },
+    iconBox: { width: 36, height: 36, borderRadius: 10, backgroundColor: colors.chipGreen, alignItems: 'center', justifyContent: 'center' },
+    settingLabel: { flex: 1, fontSize: 16, color: colors.text },
+    langRight: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+    langValue: { fontSize: 15, color: colors.textMuted },
+    overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.9)', justifyContent: 'center', alignItems: 'center' },
+    bigPhoto: { width: '100%', height: '80%' },
+  });

@@ -4,6 +4,7 @@ import AuthScreen from './src/screens/setup/AuthScreen';
 import { AuthProvider, useAuth } from './src/hooks/AuthContext';
 import { colors } from './src/constants/theme';
 import { LanguageProvider } from './src/hooks/LanguageContext';
+import { ThemeProvider } from './src/hooks/ThemeContext';
 
 function Root() {
   const { user, loading } = useAuth();
@@ -22,9 +23,11 @@ function Root() {
 export default function App() {
   return (
     <LanguageProvider>
+      <ThemeProvider>
       <AuthProvider>
         <Root />
       </AuthProvider>
+      </ThemeProvider>
     </LanguageProvider>
   );
 }

@@ -1,6 +1,6 @@
 export const translations = {
   en: {
-        MyProducts: 'My Products',          
+    MyProducts: 'My Products',          
     appName: 'Khmer Farm Seller Companion',
     logIn: 'Log in',
     signUp: 'Sign up',
@@ -20,6 +20,8 @@ export const translations = {
     welcomeBack: 'Welcome back',
     yourNamePlaceholder: 'e.g. Sophea',
     emailPlaceholder: 'you@example.com',
+    notifications: 'Notifications',
+    darkMode: 'Dark mode',
 
     myProducts: 'My Products',
     addProduct: 'Add Product',
@@ -141,6 +143,8 @@ export const translations = {
     welcomeBack: 'សូមស្វាគមន៍ការត្រឡប់មកវិញ',
     yourNamePlaceholder: 'ឧ. សុភា',
     emailPlaceholder: 'you@example.com',
+    notifications: 'ការជូនដំណឹង',
+    darkMode: 'ទម្រង់ងងឹត',
 
     myProducts: 'បញ្ជីផលិតផល',
     addProduct: 'បន្ថែមផលិតផល',

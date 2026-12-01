@@ -1,4 +1,5 @@
 import * as Notifications from 'expo-notifications';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 // Show the notification even while the app is open
 Notifications.setNotificationHandler({
@@ -25,4 +26,20 @@ export async function notifyLowStock(title, body) {
     content: { title, body },
     trigger: null, // null means show right now
   });
+}
+
+export async function getNotificationsEnabled() {
+  try {
+    const v = await AsyncStorage.getItem('notificationsEnabled');
+    return v !== 'false';
+  } catch (e) {
+    return true;
+  }
+}
+
+export async function setNotificationsEnabled(on) {
+  try {
+    await AsyncStorage.setItem('notificationsEnabled', String(on));
+  } catch (e) {}
+  if (on) await ensurePermission();
 }

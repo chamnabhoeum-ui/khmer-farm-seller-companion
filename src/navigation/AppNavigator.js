@@ -1,26 +1,51 @@
-import { NavigationContainer } from '@react-navigation/native';
+import { View, Text } from 'react-native';
+import { NavigationContainer, DefaultTheme, DarkTheme } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 import ProductsStack from './ProductsStack';
 import SalesScreen from '../screens/sales/SalesScreen';
 import ProfileScreen from '../screens/profile/ProfileScreen';
-import { colors } from '../constants/theme';
 import { useLanguage } from '../hooks/LanguageContext';
+import { useTheme } from '../hooks/ThemeContext';
 
 const Tab = createBottomTabNavigator();
 
-// [icon when active, icon when not active]
 const ICONS = {
   Products: ['basket', 'basket-outline'],
   Sales: ['stats-chart', 'stats-chart-outline'],
   Settings: ['person-circle', 'person-circle-outline'],
 };
 
+function HeaderTitle({ icon, text, color }) {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+      <Ionicons name={icon} size={20} color={color} />
+      <Text style={{ fontSize: 17, fontWeight: '600', color }}>{text}</Text>
+    </View>
+  );
+}
+
 export default function AppNavigator() {
   const { t } = useLanguage();
+  const { colors, dark } = useTheme();
+
+  const base = dark ? DarkTheme : DefaultTheme;
+  const navTheme = {
+    ...base,
+    colors: {
+      ...base.colors,
+      primary: colors.primary,
+      background: colors.background,
+      card: colors.card,
+      text: colors.text,
+      border: colors.border,
+    },
+  };
 
   return (
-    <NavigationContainer>
+    <NavigationContainer theme={navTheme}>
+      <StatusBar style={dark ? 'light' : 'dark'} />
       <Tab.Navigator
         screenOptions={({ route }) => ({
           tabBarActiveTintColor: colors.primary,
@@ -32,20 +57,15 @@ export default function AppNavigator() {
           ),
         })}
       >
-        <Tab.Screen
-          name="Products"
-          component={ProductsStack}
-          options={{ headerShown: false, tabBarLabel: t('products') }}
-        />
-        <Tab.Screen
-          name="Sales"
-          component={SalesScreen}
-          options={{ title: t('sales'), tabBarLabel: t('sales') }}
-        />
+        <Tab.Screen name="Products" component={ProductsStack} options={{ headerShown: false, tabBarLabel: t('products') }} />
+        <Tab.Screen name="Sales" component={SalesScreen} options={{ title: t('sales'), tabBarLabel: t('sales') }} />
         <Tab.Screen
           name="Settings"
           component={ProfileScreen}
-          options={{ title: t('settings'), tabBarLabel: t('settings') }}
+          options={{
+            headerTitle: () => <HeaderTitle icon="settings-outline" text={t('settings')} color={colors.text} />,
+            tabBarLabel: t('settings'),
+          }}
         />
       </Tab.Navigator>
     </NavigationContainer>

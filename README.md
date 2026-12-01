@@ -1,6 +1,6 @@
 # Khmer Farm Seller Companion
 
-ICT 304 final project (individual, standalone, no backend).
+ICT 304 final project (individual, standalone).
 A React Native (Expo) app for Khmer farmers and handmade-product sellers to
 record products, harvests and sales, see price history, and share product cards
 to Telegram or Facebook.
