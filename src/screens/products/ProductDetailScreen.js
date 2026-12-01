@@ -2,22 +2,24 @@ import { View, Text, Image, Alert, Linking, ScrollView, StyleSheet } from 'react
 import PrimaryButton from '../../components/PrimaryButton';
 import { colors } from '../../constants/theme';
 import { photoUrl, deleteProduct } from '../../services/products';
+import { useLanguage } from '../../hooks/LanguageContext';
 
 export default function ProductDetailScreen({ route, navigation }) {
   const { product } = route.params;
-
+  const { t } = useLanguage();
+  
   function confirmDelete() {
-    Alert.alert('Delete product', `Delete "${product.name}"?`, [
-      { text: 'Cancel', style: 'cancel' },
+    Alert.alert(t('deleteProduct'), `${t('deleteConfirm')} "${product.name}"?`, [
+      { text: t('cancel'), style: 'cancel' },
       {
-        text: 'Delete',
+        text: t('delete'),
         style: 'destructive',
         onPress: async () => {
           try {
             await deleteProduct(product);
             navigation.goBack();
           } catch (e) {
-            Alert.alert('Could not delete', e.message);
+            Alert.alert(t('couldNotDelete'), e.message);
           }
         },
       },
@@ -38,22 +40,23 @@ export default function ProductDetailScreen({ route, navigation }) {
         />
       ) : (
         <View style={[styles.photo, styles.noPhoto]}>
-          <Text style={styles.muted}>No photo</Text>
+          <Text style={styles.muted}>{t('noPhoto')}</Text>
         </View>
       )}
       <Text style={styles.name}>{product.name}</Text>
-      <Text style={styles.price}>${product.price.toFixed(2)} / {product.unit}</Text>
-      <Text style={styles.muted}>Category: {product.category}</Text>
+      <Text style={styles.price}>${product.price.toFixed(2)} / {t('unit_' + product.unit)}</Text>
+      <Text style={styles.muted}>{t('category')}: {t('cat_' + product.category)}</Text>
       {product.description ? <Text style={styles.body}>{product.description}</Text> : null}
       {product.latitude != null ? (
         <View style={{ gap: 8 }}>
           <Text style={styles.muted}>
-            Location: {product.latitude.toFixed(4)}, {product.longitude.toFixed(4)}
+            {t('location')}: {product.latitude.toFixed(4)}, {product.longitude.toFixed(4)}
           </Text>
-          <PrimaryButton title="Open in Maps" variant="outlined" onPress={openMaps} />
+          <PrimaryButton title={t('openInMaps')} variant="outlined" onPress={openMaps} />
         </View>
       ) : null}
-      <PrimaryButton title="Delete product" variant="outlined" onPress={confirmDelete} />
+      <PrimaryButton title={t('deleteProduct')} variant="outlined" onPress={confirmDelete} />
+      <PrimaryButton title={t('shareCard')} onPress={() => navigation.navigate('ShareProduct', { product })} /> 
     </ScrollView>
   );
 }

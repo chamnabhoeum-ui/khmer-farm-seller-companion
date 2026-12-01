@@ -5,6 +5,8 @@ import TextField from '../../components/TextField';
 import PrimaryButton from '../../components/PrimaryButton';
 import { colors } from '../../constants/theme';
 import { useAuth } from '../../hooks/AuthContext';
+import LanguageToggle from '../../components/LanguageToggle';
+import { useLanguage } from '../../hooks/LanguageContext';
 
 export default function AuthScreen() {
   const { signUp, logIn } = useAuth();
@@ -14,21 +16,22 @@ export default function AuthScreen() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const { t } = useLanguage();
 
   const isSignUp = mode === 'signup';
 
   async function submit() {
     setError('');
     if (!email.trim() || !password) {
-      setError('Please enter your email and password.');
+      setError(t('pleaseEnterEmailAndPassword'));
       return;
     }
     if (isSignUp && !name.trim()) {
-      setError('Please enter your name.');
+      setError(t('pleaseEnterYourName'));
       return;
     }
     if (isSignUp && password.length < 8) {
-      setError('Password must be at least 8 characters.');
+      setError(t('passwordTooShort'));
       return;
     }
     setBusy(true);
@@ -36,7 +39,7 @@ export default function AuthScreen() {
       if (isSignUp) await signUp(name.trim(), email.trim(), password);
       else await logIn(email.trim(), password);
     } catch (e) {
-      setError(e.message);
+      setError(e.code === 401 ? t('wrongLogin') : e.code === 409 ? t('emailUsed') : e.message);
     } finally {
       setBusy(false);
     }
@@ -45,34 +48,35 @@ export default function AuthScreen() {
   return (
     <SafeAreaView style={styles.safe}>
       <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
-        <Text style={styles.title}>{isSignUp ? 'Create account' : 'Welcome back'}</Text>
-        <Text style={styles.subtitle}>Khmer Farm Seller Companion</Text>
+        <LanguageToggle />
+        <Text style={styles.title}>{isSignUp ? t('createAccount') : t('welcomeBack')}</Text>
+        <Text style={styles.subtitle}>{t('appName')}</Text>
 
-        {isSignUp && <TextField label="Your name" value={name} onChangeText={setName} placeholder="Your name" />}
+        {isSignUp && <TextField label={t('yourName')} value={name} onChangeText={setName} placeholder={t('yourNamePlaceholder')} />}
         <TextField
-          label="Email"
+          label={t('email')}
           value={email}
           onChangeText={setEmail}
-          placeholder="you@example.com"
+          placeholder={t('emailPlaceholder')}
           autoCapitalize="none"
           keyboardType="email-address"
         />
         <TextField
-          label="Password"
+          label={t('password')}
           value={password}
           onChangeText={setPassword}
-          placeholder="At least 8 characters"
+          placeholder={t('passwordHint')}
           secureTextEntry
           autoCapitalize="none"
         />
 
         {error ? <Text style={styles.error}>{error}</Text> : null}
 
-        <PrimaryButton title={busy ? 'Please wait...' : isSignUp ? 'Sign up' : 'Log in'} onPress={busy ? undefined : submit} />
+        <PrimaryButton title={busy ? 	t('pleaseWait') : isSignUp ? t('signUp') : t('logIn')} onPress={busy ? undefined : submit} />
 
         <Pressable onPress={() => { setError(''); setMode(isSignUp ? 'login' : 'signup'); }}>
           <Text style={styles.switch}>
-            {isSignUp ? 'Already have an account? Log in' : "New here? Create an account"}
+            {mode === 'login' ? t('noAccount') : t('haveAccount')}
           </Text>
         </Pressable>
       </ScrollView>
@@ -82,8 +86,8 @@ export default function AuthScreen() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
-  container: { padding: 24, gap: 16 },
-  title: { fontSize: 28, fontWeight: '700', color: colors.text, marginTop: 24 },
+  container: { padding: 24, paddingTop: 56, gap: 16 },
+  title: { fontSize: 28, fontWeight: '700', color: colors.text, marginTop: 8 },
   subtitle: { fontSize: 15, color: colors.textMuted, marginBottom: 8 },
   error: { color: colors.danger, fontSize: 14 },
   switch: { textAlign: 'center', color: colors.primary, fontSize: 15, fontWeight: '600', marginTop: 8 },

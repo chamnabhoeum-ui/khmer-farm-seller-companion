@@ -49,6 +49,7 @@ export default function AddProductScreen({ navigation }) {
       if (place) {
         data.latitude = place.latitude;
         data.longitude = place.longitude;
+        data.place = place.label;
       }
       await createProduct(user.$id, data);
       navigation.goBack();

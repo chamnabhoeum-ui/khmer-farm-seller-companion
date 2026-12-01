@@ -3,6 +3,7 @@ import ProductsScreen from '../screens/products/ProductsScreen';
 import AddProductScreen from '../screens/products/AddProductScreen';
 import ProductDetailScreen from '../screens/products/ProductDetailScreen';
 import { useLanguage } from '../hooks/LanguageContext';
+import ShareProductScreen from '../screens/products/ShareProductScreen'; 
 
 const Stack = createNativeStackNavigator();
 
@@ -13,6 +14,7 @@ export default function ProductsStack() {
       <Stack.Screen name="ProductsList" component={ProductsScreen} options={{ title: t('myProducts') }} />
       <Stack.Screen name="AddProduct" component={AddProductScreen} options={{ title: t('addProduct') }} />
       <Stack.Screen name="ProductDetail" component={ProductDetailScreen} options={{ title: t('productDetail') }} />
+      <Stack.Screen name="ShareProduct" component={ShareProductScreen} options={{ title: t('shareCard') }} />
     </Stack.Navigator>
   );
 }
