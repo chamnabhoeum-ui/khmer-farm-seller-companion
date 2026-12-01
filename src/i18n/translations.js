@@ -110,6 +110,9 @@ export const translations = {
     salesCount: 'sales',
     allSales: 'All sales',
     noSales: 'No sales yet',
+
+        lowStockTitle: 'Low stock',
+    stockLeft: 'Stock left',
   },
   km: {
     MyProducts: 'បញ្ជីផលិតផល',  
@@ -222,5 +225,8 @@ export const translations = {
     salesCount: 'ការលក់',
     allSales: 'ការលក់ទាំងអស់',
     noSales: 'មិនទាន់មានការលក់ទេ',
+
+        lowStockTitle: 'ស្តុកជិតអស់',
+    stockLeft: 'ស្តុកនៅសល់',
   },
 };

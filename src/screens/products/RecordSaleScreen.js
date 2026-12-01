@@ -6,6 +6,7 @@ import { colors } from '../../constants/theme';
 import { useAuth } from '../../hooks/AuthContext';
 import { useLanguage } from '../../hooks/LanguageContext';
 import { recordSale } from '../../services/products';
+import { notifyLowStock, LOW_STOCK } from '../../services/notifications';
 
 export default function RecordSaleScreen({ route, navigation }) {
   const { product } = route.params;
@@ -30,7 +31,11 @@ export default function RecordSaleScreen({ route, navigation }) {
     if (unitPrice < 0) return setError(t('validPrice'));
     setBusy(true);
     try {
-      await recordSale(user.$id, product, { buyer: buyer.trim(), quantity, price: unitPrice });
+        await recordSale(user.$id, product, { buyer: buyer.trim(), quantity, price: unitPrice });
+      const left = Math.round((stock - quantity) * 100) / 100;
+      if (left <= LOW_STOCK) {
+        notifyLowStock(t('lowStockTitle'), `${product.name} — ${t('stockLeft')}: ${left} ${unit}`).catch(() => {});
+      }
       navigation.goBack();
     } catch (e) {
       setError(e.message);
