@@ -39,6 +39,12 @@ export const translations = {
     unit_piece: 'piece',
     unit_bag: 'bag',
     unit_bunch: 'bunch',
+    soldBy: 'Sold by',
+    pricePerUnit: 'Price per unit ($)',
+    enterName: 'Please enter the product name.',
+    validPrice: 'Please enter a valid price.',
+    locationSaved: 'Location saved:',
+    noPhotoYet: 'No photo yet',
   },
   km: {
     products: 'ផលិតផល',
@@ -80,5 +86,12 @@ export const translations = {
     unit_piece: 'ដុំ',
     unit_bag: 'ថង់',
     unit_bunch: 'បាច់',
+    soldBy: 'លក់តាម',
+    pricePerUnit: 'តម្លៃក្នុងមួយឯកតា ($)',
+    enterName: 'សូមបញ្ចូលឈ្មោះផលិតផល។',
+    validPrice: 'សូមបញ្ចូលតម្លៃឱ្យបានត្រឹមត្រូវ។',
+    locationSaved: 'បានរក្សាទុកទីតាំង៖',
+    noPhotoYet: 'មិនទាន់មានរូបភាព',
+
   },
 };

@@ -11,14 +11,14 @@ import { useLanguage } from '../../hooks/LanguageContext';
 
 const CATEGORIES = ['Fruit', 'Vegetables', 'Handmade', 'Other'];
 const UNITS = ['kg', 'piece', 'bag', 'bunch'];
-const { t } = useLanguage()
 
-function Chips({ options, value, onChange }) {
+function Chips({ options, value, onChange, prefix }) {
+  const { t } = useLanguage();
   return (
     <View style={styles.chips}>
       {options.map((o) => (
         <Pressable key={o} onPress={() => onChange(o)} style={[styles.chip, value === o && styles.chipActive]}>
-          <Text style={[styles.chipText, value === o && styles.chipTextActive]}>{o}</Text>
+          <Text style={[styles.chipText, value === o && styles.chipTextActive]}>{t(prefix + o)}</Text>
         </Pressable>
       ))}
     </View>
@@ -26,6 +26,7 @@ function Chips({ options, value, onChange }) {
 }
 export default function AddProductScreen({ navigation }) {
   const { user } = useAuth();
+  const { t } = useLanguage();
   const [name, setName] = useState('');
   const [category, setCategory] = useState('Fruit');
   const [unit, setUnit] = useState('kg');
@@ -39,8 +40,8 @@ export default function AddProductScreen({ navigation }) {
   async function save() {
     setError('');
     const priceNumber = parseFloat(price);
-    if (!name.trim()) return setError('Please enter the product name.');
-    if (isNaN(priceNumber) || priceNumber < 0) return setError('Please enter a valid price.');
+    if (!name.trim()) return setError(t('enterName'));
+    if (isNaN(priceNumber) || priceNumber < 0) return setError(t('validPrice'));
     setBusy(true);
     try {
       const data = { name: name.trim(), category, unit, price: priceNumber, description: description.trim() };
@@ -92,13 +93,13 @@ export default function AddProductScreen({ navigation }) {
 
   return (
     <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
-      <TextField label="Product name" value={name} onChangeText={setName} placeholder="e.g. Mangoes" />
-      <Text style={styles.label}>Category</Text>
-      <Chips options={CATEGORIES} value={category} onChange={setCategory} />
-      <Text style={styles.label}>Sold by</Text>
-      <Chips options={UNITS} value={unit} onChange={setUnit} />
+      <TextField label={t('productName')} value={name} onChangeText={setName} placeholder="e.g. Mangoes" />
+      <Text style={styles.label}>{t('category')}</Text>
+      <Chips options={CATEGORIES} value={category} onChange={setCategory} prefix="cat_" />
+      <Text style={styles.label}>{t('soldBy')}</Text>
+      <Chips options={UNITS} value={unit} onChange={setUnit} prefix="unit_" />
       <TextField
-        label="Price per unit ($)"
+        label={t('pricePerUnit')}
         value={price}
         onChangeText={setPrice}
         placeholder="0.00"
@@ -106,13 +107,13 @@ export default function AddProductScreen({ navigation }) {
       />
       <TextField label={t('descriptionOptional')} value={description} onChangeText={setDescription} placeholder="e.g. Sweet, picked this morning" maxLength={300} />
       <PrimaryButton title={t('useLocation')} variant="outlined" onPress={useMyLocation} />
-      {place ? <Text style={styles.placeText}>Location saved: {place.label}</Text> : null}
+      {place ? <Text style={styles.placeText}>{t('locationSaved')} {place.label}</Text> : null}
 
       {photo ? (
         <Image source={{ uri: photo.uri }} style={styles.preview} />
       ) : (
         <View style={[styles.preview, styles.previewEmpty]}>
-          <Text style={styles.previewText}>No photo yet</Text>
+          <Text style={styles.previewText}>{t('noPhotoYet')}</Text>
         </View>
       )}
       <View style={styles.photoButtons}>
