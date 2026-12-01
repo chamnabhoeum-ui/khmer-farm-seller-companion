@@ -1,5 +1,5 @@
 import { ID, Permission, Query, Role } from 'react-native-appwrite';
-import { tablesDB, storage, DATABASE_ID, PRODUCTS_TABLE_ID, PHOTOS_BUCKET_ID, ENDPOINT, PROJECT_ID } from './appwrite';
+import { tablesDB, storage, DATABASE_ID, PRODUCTS_TABLE_ID, HARVESTS_TABLE_ID, SALES_TABLE_ID, ENDPOINT, PROJECT_ID, PHOTOS_BUCKET_ID } from './appwrite';
 
 export async function listProducts(userId) {
   const response = await tablesDB.listRows({
@@ -95,6 +95,47 @@ export async function listHarvests(productId) {
     databaseId: DATABASE_ID,
     tableId: HARVESTS_TABLE_ID,
     queries: [Query.equal('productId', productId), Query.orderDesc('$createdAt'), Query.limit(30)],
+  });
+  return res.rows;
+}
+
+export async function recordSale(userId, product, { buyer, quantity, price }) {
+  const stock = product.stock || 0;
+  if (quantity > stock) throw new Error('NOT_ENOUGH_STOCK');
+  const data = {
+    userId,
+    productId: product.$id,
+    productName: product.name,
+    unit: product.unit,
+    quantity,
+    price,
+    total: Math.round(quantity * price * 100) / 100,
+  };
+  if (buyer) data.buyer = buyer;
+  await tablesDB.createRow({
+    databaseId: DATABASE_ID,
+    tableId: SALES_TABLE_ID,
+    rowId: ID.unique(),
+    data,
+    permissions: [
+      Permission.read(Role.user(userId)),
+      Permission.update(Role.user(userId)),
+      Permission.delete(Role.user(userId)),
+    ],
+  });
+  return tablesDB.updateRow({
+    databaseId: DATABASE_ID,
+    tableId: PRODUCTS_TABLE_ID,
+    rowId: product.$id,
+    data: { stock: stock - quantity },
+  });
+}
+
+export async function listSales(userId) {
+  const res = await tablesDB.listRows({
+    databaseId: DATABASE_ID,
+    tableId: SALES_TABLE_ID,
+    queries: [Query.equal('userId', userId), Query.orderDesc('$createdAt'), Query.limit(100)],
   });
   return res.rows;
 }

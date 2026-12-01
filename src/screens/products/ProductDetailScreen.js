@@ -61,6 +61,7 @@ export default function ProductDetailScreen({ route, navigation }) {
         <Text style={styles.muted}>{t('inStock')}</Text>
         <Text style={styles.stockNumber}>{product.stock || 0} {t('unit_' + product.unit)}</Text>
       </View>
+      <PrimaryButton title={t('recordSale')} onPress={() => navigation.navigate('RecordSale', { product })} />
       <PrimaryButton title={t('addHarvest')} variant="outlined" onPress={() => navigation.navigate('AddHarvest', { product })} />
       <Text style={styles.muted}>{t('category')}: {t('cat_' + product.category)}</Text>
       {product.description ? <Text style={styles.body}>{product.description}</Text> : null}

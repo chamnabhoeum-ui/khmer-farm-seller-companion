@@ -16,3 +16,4 @@ export const PHOTOS_BUCKET_ID = '6b0d4959000a30e50248';
 export const ENDPOINT = 'https://sgp.cloud.appwrite.io/v1';
 export const PROJECT_ID = '6b0782ef002a1f6c40e9';
 export const HARVESTS_TABLE_ID = '6b0e46620004f78e65cc';
+export const SALES_TABLE_ID = '6b0e4cc10007206abd61';
