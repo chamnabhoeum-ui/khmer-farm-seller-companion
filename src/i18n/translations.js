@@ -111,8 +111,14 @@ export const translations = {
     allSales: 'All sales',
     noSales: 'No sales yet',
 
-        lowStockTitle: 'Low stock',
+    lowStockTitle: 'Low stock',
     stockLeft: 'Stock left',
+
+    previewShare: 'Preview',
+    previewHint: 'This is exactly what buyers will see. Check it, then share.',
+    backToEdit: 'Back to edit',
+    extraPhotosHint: 'Add up to 4 photos to the card. Extra photos are used for this card only.',
+    cardTip: 'Tap + on the card to add photos. Tap the card to review it before sharing.',
   },
   km: {
     MyProducts: 'បញ្ជីផលិតផល',  
@@ -226,7 +232,13 @@ export const translations = {
     allSales: 'ការលក់ទាំងអស់',
     noSales: 'មិនទាន់មានការលក់ទេ',
 
-        lowStockTitle: 'ស្តុកជិតអស់',
+    lowStockTitle: 'ស្តុកជិតអស់',
     stockLeft: 'ស្តុកនៅសល់',
+
+    previewShare: 'មើលជាមុន',
+    previewHint: 'នេះជារូបភាពដែលអ្នកទិញនឹងឃើញ។ សូមពិនិត្យ រួចចែករំលែក។',
+    backToEdit: 'ត្រឡប់ទៅកែប្រែ',
+    extraPhotosHint: 'អ្នកអាចបន្ថែមរូបភាពបានដល់ ៤ សន្លឹកនៅលើកាត។ រូបភាពបន្ថែមប្រើសម្រាប់កាតនេះតែប៉ុណ្ណោះ។',
+    cardTip: 'ចុច + លើកាតដើម្បីបន្ថែមរូបភាព។ ចុចលើកាតដើម្បីមើលមុនចែករំលែក។',
   },
 };
