@@ -1,11 +1,23 @@
 import { View, Text, Image, Alert, Linking, ScrollView, StyleSheet } from 'react-native';
 import PrimaryButton from '../../components/PrimaryButton';
 import { colors } from '../../constants/theme';
-import { photoUrl, deleteProduct } from '../../services/products';
 import { useLanguage } from '../../hooks/LanguageContext';
+import { useCallback, useState } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
+import { photoUrl, deleteProduct, getProduct, listHarvests } from '../../services/products';
 
 export default function ProductDetailScreen({ route, navigation }) {
-  const { product } = route.params;
+  const [product, setProduct] = useState(route.params.product);
+  const [harvests, setHarvests] = useState([]);
+
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+      getProduct(route.params.product.$id).then((p) => active && setProduct(p)).catch(() => {});
+      listHarvests(route.params.product.$id).then((h) => active && setHarvests(h)).catch(() => {});
+      return () => { active = false; };
+    }, [route.params.product.$id])
+  );
   const { t } = useLanguage();
   
   function confirmDelete() {
@@ -45,6 +57,11 @@ export default function ProductDetailScreen({ route, navigation }) {
       )}
       <Text style={styles.name}>{product.name}</Text>
       <Text style={styles.price}>${product.price.toFixed(2)} / {t('unit_' + product.unit)}</Text>
+      <View style={styles.stockCard}>
+        <Text style={styles.muted}>{t('inStock')}</Text>
+        <Text style={styles.stockNumber}>{product.stock || 0} {t('unit_' + product.unit)}</Text>
+      </View>
+      <PrimaryButton title={t('addHarvest')} variant="outlined" onPress={() => navigation.navigate('AddHarvest', { product })} />
       <Text style={styles.muted}>{t('category')}: {t('cat_' + product.category)}</Text>
       {product.description ? <Text style={styles.body}>{product.description}</Text> : null}
       {product.latitude != null ? (
@@ -56,6 +73,16 @@ export default function ProductDetailScreen({ route, navigation }) {
         </View>
       ) : null}
       <PrimaryButton title={t('deleteProduct')} variant="outlined" onPress={confirmDelete} />
+
+      <Text style={styles.sectionTitle}>{t('harvestHistory')}</Text>
+      {harvests.length === 0 ? <Text style={styles.muted}>{t('noHarvests')}</Text> : null}
+      {harvests.map((h) => (
+        <View key={h.$id} style={styles.logRow}>
+          <Text style={styles.body}>+{h.quantity} {t('unit_' + product.unit)}{h.note ? ` · ${h.note}` : ''}</Text>
+          <Text style={styles.muted}>{new Date(h.$createdAt).toLocaleDateString()}</Text>
+        </View>
+      ))}
+
       <PrimaryButton title={t('shareCard')} onPress={() => navigation.navigate('ShareProduct', { product })} /> 
     </ScrollView>
   );
@@ -69,4 +96,8 @@ const styles = StyleSheet.create({
   price: { fontSize: 20, fontWeight: '600', color: colors.primaryDark },
   muted: { fontSize: 15, color: colors.textMuted },
   body: { fontSize: 16, color: colors.text },
+  stockCard: { backgroundColor: colors.chipGreen, borderRadius: 14, padding: 14, gap: 2 },
+  stockNumber: { fontSize: 24, fontWeight: '700', color: colors.primaryDark },
+  sectionTitle: { fontSize: 16, fontWeight: '700', color: colors.text, marginTop: 8 },
+  logRow: { flexDirection: 'row', justifyContent: 'space-between', backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, borderRadius: 12, padding: 10 },
 });

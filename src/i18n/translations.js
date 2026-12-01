@@ -85,6 +85,16 @@ export const translations = {
     deleteProduct: 'Delete product',
     shareText: 'Share as text with map link',
     mapTip: 'A picture cannot hold a clickable map. Send the text version so buyers can tap the map link for directions.',
+
+    addHarvest: 'Add harvest',
+    harvestQuantity: 'How much did you harvest?',
+    noteOptional: 'Note (optional)',
+    inStock: 'In stock',
+    stockAfter: 'Stock after saving',
+    saveHarvest: 'Save harvest',
+    harvestHistory: 'Harvest history',
+    noHarvests: 'No harvests yet',
+    enterQuantity: 'Please enter a quantity greater than 0.',
   },
   km: {
     appName: 'ជំនួយការអ្នកលក់កសិផលខ្មែរ',
@@ -172,5 +182,15 @@ export const translations = {
     deleteProduct: 'លុបផលិតផល',
     shareText: 'ចែករំលែកជាអក្សរ មានតំណផែនទី',
     mapTip: 'រូបភាពមិនអាចមានតំណផែនទីដែលចុចបានទេ។ សូមផ្ញើជាអក្សរ ដើម្បីឲ្យអ្នកទិញចុចតំណផែនទីស្វែងរកផ្លូវ។',
+
+    addHarvest: 'បន្ថែមការប្រមូលផល',
+    harvestQuantity: 'តើអ្នកប្រមូលផលបានប៉ុន្មាន?',
+    noteOptional: 'កំណត់ចំណាំ (មិនបង្ខំ)',
+    inStock: 'ក្នុងស្តុក',
+    stockAfter: 'ស្តុកបន្ទាប់ពីរក្សាទុក',
+    saveHarvest: 'រក្សាទុកការប្រមូលផល',
+    harvestHistory: 'ប្រវត្តិប្រមូលផល',
+    noHarvests: 'មិនទាន់មានការប្រមូលផលទេ',
+    enterQuantity: 'សូមបញ្ចូលបរិមាណធំជាង ០។',
   },
 };

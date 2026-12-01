@@ -63,3 +63,38 @@ export async function deleteProduct(product) {
     } catch (e) {}
   }
 }
+
+export async function getProduct(productId) {
+  return tablesDB.getRow({ databaseId: DATABASE_ID, tableId: PRODUCTS_TABLE_ID, rowId: productId });
+}
+
+export async function addHarvest(userId, product, quantity, note) {
+  const data = { userId, productId: product.$id, quantity };
+  if (note) data.note = note;
+  await tablesDB.createRow({
+    databaseId: DATABASE_ID,
+    tableId: HARVESTS_TABLE_ID,
+    rowId: ID.unique(),
+    data,
+    permissions: [
+      Permission.read(Role.user(userId)),
+      Permission.update(Role.user(userId)),
+      Permission.delete(Role.user(userId)),
+    ],
+  });
+  return tablesDB.updateRow({
+    databaseId: DATABASE_ID,
+    tableId: PRODUCTS_TABLE_ID,
+    rowId: product.$id,
+    data: { stock: (product.stock || 0) + quantity },
+  });
+}
+
+export async function listHarvests(productId) {
+  const res = await tablesDB.listRows({
+    databaseId: DATABASE_ID,
+    tableId: HARVESTS_TABLE_ID,
+    queries: [Query.equal('productId', productId), Query.orderDesc('$createdAt'), Query.limit(30)],
+  });
+  return res.rows;
+}
