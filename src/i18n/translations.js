@@ -45,7 +45,7 @@ export const translations = {
     language: 'Language',
     saving: 'Saving...',
     profilePhoto: 'Profile photo',              
-    chooseGallery: 'Choose from gallery',
+    chooseGallery: 'From gallery',
     permissionNeeded: 'Permission is needed to choose a photo.',
     settings: 'Settings',
     addProduct: 'Add product',
@@ -75,7 +75,7 @@ export const translations = {
     emptyProducts: 'No products yet. Tap "Add product" to create your first one.',
     location: 'Location',    
     
-        shareCard: 'Share product card',
+    shareCard: 'Share product card',
     share: 'Share',
     preparing: 'Preparing...',
     shareHint: 'This picture is what buyers will see on Telegram or Facebook.',
@@ -99,7 +99,7 @@ export const translations = {
     noHarvests: 'No harvests yet',
     enterQuantity: 'Please enter a quantity greater than 0.',
 
-        recordSale: 'Record sale',
+    recordSale: 'Record sale',
     saleQuantity: 'Quantity',
     buyerOptional: 'Buyer name (optional)',
     total: 'Total',
@@ -121,6 +121,13 @@ export const translations = {
     backToEdit: 'Back to edit',
     extraPhotosHint: 'Add up to 4 photos to the card. Extra photos are used for this card only.',
     cardTip: 'Tap + on the card to add photos. Tap the card to review it before sharing.',
+
+    editSale: 'Edit sale',
+    deleteSale: 'Delete sale',
+    deleteSaleConfirm: 'Delete this sale? The quantity will return to stock.',
+    saveChanges: 'Save changes',
+
+    shareTogetherNote: 'The picture is sent together with a text that has the map link.',
   },
   km: {
     MyProducts: 'បញ្ជីផលិតផល',  
@@ -166,8 +173,8 @@ export const translations = {
     logOutConfirm: 'តើអ្នកពិតជាចង់ចាកចេញមែនទេ?',
     language: 'ភាសា',
     saving: 'កំពុងរក្សាទុក...',
-    profilePhoto: 'រូបភាពប្រវត្តិរូប',               // km
-    chooseGallery: 'ជ្រើសរើសពីវិចិត្រសាល',
+    profilePhoto: 'រូបភាពប្រវត្តិរូប',               
+    chooseGallery: 'រូបភាពក្នុងទូរស័ព្ទ',
     permissionNeeded: 'ត្រូវការការអនុញ្ញាតដើម្បីជ្រើសរើសរូបភាព។',
     takePhoto: 'ថតរូប',
     settings: 'ការកំណត់',
@@ -222,7 +229,7 @@ export const translations = {
     noHarvests: 'មិនទាន់មានការប្រមូលផលទេ',
     enterQuantity: 'សូមបញ្ចូលបរិមាណធំជាង ០។',
 
-        recordSale: 'កត់ត្រាការលក់',
+    recordSale: 'កត់ត្រាការលក់',
     saleQuantity: 'បរិមាណ',
     buyerOptional: 'ឈ្មោះអ្នកទិញ (មិនបង្ខំ)',
     total: 'សរុប',
@@ -244,5 +251,12 @@ export const translations = {
     backToEdit: 'ត្រឡប់ទៅកែប្រែ',
     extraPhotosHint: 'អ្នកអាចបន្ថែមរូបភាពបានដល់ ៤ សន្លឹកនៅលើកាត។ រូបភាពបន្ថែមប្រើសម្រាប់កាតនេះតែប៉ុណ្ណោះ។',
     cardTip: 'ចុច + លើកាតដើម្បីបន្ថែមរូបភាព។ ចុចលើកាតដើម្បីមើលមុនចែករំលែក។',
+
+    editSale: 'កែប្រែការលក់',
+    deleteSale: 'លុបការលក់',
+    deleteSaleConfirm: 'លុបការលក់នេះ? បរិមាណនឹងត្រឡប់ទៅស្តុកវិញ។',
+    saveChanges: 'រក្សាទុកការកែប្រែ',
+
+    shareTogetherNote: 'រូបភាពនឹងត្រូវផ្ញើជាមួយអក្សរដែលមានតំណផែនទី។',
   },
 };

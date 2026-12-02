@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ScrollView, Text, Image, StyleSheet, Alert, Share } from 'react-native';
+import { ScrollView, Text, Image, StyleSheet, Alert, Share, Platform } from 'react-native';
 import ViewShot from 'react-native-view-shot';
 import * as Sharing from 'expo-sharing';
 import * as Location from 'expo-location';
@@ -95,17 +95,18 @@ export default function ShareProductScreen({ route }) {
 
   async function shareImage() {
     try {
-      if (!(await Sharing.isAvailableAsync())) {
-        Alert.alert(t('shareUnavailable'));
-        return;
+      if (Platform.OS === 'ios') {
+        // picture and text together
+        await Share.share({ message: buildText(), url: previewUri });
+      } else {
+        await Sharing.shareAsync(previewUri, { mimeType: 'image/png', dialogTitle: t('shareCard') });
       }
-      await Sharing.shareAsync(previewUri, { mimeType: 'image/png', dialogTitle: t('shareCard') });
     } catch (e) {
       Alert.alert(t('shareFailed'), e.message);
     }
   }
 
-  async function shareText() {
+  function buildText() {
     const hasLocation = product.latitude != null && product.longitude != null;
     const lines = [`${product.name} - $${Number(product.price).toFixed(2)} / ${t('unit_' + product.unit)}`];
     if (product.description) lines.push(product.description);
@@ -113,11 +114,7 @@ export default function ShareProductScreen({ route }) {
     if (hasLocation) lines.push(`https://www.google.com/maps/search/?api=1&query=${product.latitude},${product.longitude}`);
     if (seller.phone) lines.push(`${t('phoneShort')}: ${seller.phone}`);
     if (seller.telegram) lines.push(`Telegram: ${seller.telegram}`);
-    try {
-      await Share.share({ message: lines.join('\n') });
-    } catch (e) {
-      Alert.alert(t('shareFailed'), e.message);
-    }
+    return lines.join('\n');
   }
 
   if (previewUri) {
@@ -149,8 +146,7 @@ export default function ShareProductScreen({ route }) {
 
       {!seller.phone && !seller.telegram ? <Text style={styles.warn}>{t('contactTip')}</Text> : null}
       <PrimaryButton title={busy ? t('preparing') : t('previewShare')} onPress={openReview} />
-      <PrimaryButton title={t('shareText')} variant="outlined" onPress={shareText} />
-      <Text style={styles.hint}>{t('mapTip')}</Text>
+      <Text style={styles.hint}>{t('shareTogetherNote')}</Text>
     </ScrollView>
   );
 }

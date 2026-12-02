@@ -139,3 +139,41 @@ export async function listSales(userId) {
   });
   return res.rows;
 }
+
+export async function deleteSale(sale) {
+  await tablesDB.deleteRow({ databaseId: DATABASE_ID, tableId: SALES_TABLE_ID, rowId: sale.$id });
+  try {
+    const p = await getProduct(sale.productId);
+    await tablesDB.updateRow({
+      databaseId: DATABASE_ID,
+      tableId: PRODUCTS_TABLE_ID,
+      rowId: p.$id,
+      data: { stock: (p.stock || 0) + sale.quantity },
+    });
+  } catch (e) {}
+}
+
+export async function updateSale(sale, { buyer, quantity, price }) {
+  let product = null;
+  try {
+    product = await getProduct(sale.productId);
+  } catch (e) {}
+  const delta = quantity - sale.quantity;
+  if (product && delta > (product.stock || 0)) {
+    throw new Error('NOT_ENOUGH_STOCK:' + (product.stock || 0));
+  }
+  await tablesDB.updateRow({
+    databaseId: DATABASE_ID,
+    tableId: SALES_TABLE_ID,
+    rowId: sale.$id,
+    data: { buyer, quantity, price, total: Math.round(quantity * price * 100) / 100 },
+  });
+  if (product && delta !== 0) {
+    await tablesDB.updateRow({
+      databaseId: DATABASE_ID,
+      tableId: PRODUCTS_TABLE_ID,
+      rowId: product.$id,
+      data: { stock: (product.stock || 0) - delta },
+    });
+  }
+}
