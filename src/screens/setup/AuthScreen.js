@@ -3,7 +3,8 @@ import { Text, StyleSheet, Pressable, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import TextField from '../../components/TextField';
 import PrimaryButton from '../../components/PrimaryButton';
-import { colors } from '../../constants/theme';
+import { useMemo } from 'react';
+import { useTheme } from '../../hooks/ThemeContext';
 import { useAuth } from '../../hooks/AuthContext';
 import LanguageToggle from '../../components/LanguageToggle';
 import { useLanguage } from '../../hooks/LanguageContext';
@@ -17,6 +18,8 @@ export default function AuthScreen() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const { t } = useLanguage();
+  const { colors } = useTheme();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
 
   const isSignUp = mode === 'signup';
 
@@ -84,7 +87,7 @@ export default function AuthScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors) => StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   container: { padding: 24, paddingTop: 56, gap: 16 },
   title: { fontSize: 28, fontWeight: '700', color: colors.text, marginTop: 8 },

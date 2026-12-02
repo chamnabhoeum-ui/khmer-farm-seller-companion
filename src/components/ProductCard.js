@@ -1,7 +1,12 @@
 import { View, Text, Image, StyleSheet } from 'react-native';
-import { colors, radius } from '../constants/theme';
+import { radius } from '../constants/theme';
+import { useMemo } from 'react';
+import { useTheme } from '../hooks/ThemeContext';
 
 export default function ProductCard({ name, price, unit, stock, photoUri, location }) {
+  const { colors } = useTheme();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
+
   return (
     <View style={styles.card}>
       {photoUri ? <Image source={{ uri: photoUri }} style={styles.photo} /> : <View style={styles.photo} />}
@@ -15,7 +20,7 @@ export default function ProductCard({ name, price, unit, stock, photoUri, locati
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors) => StyleSheet.create({
   card: { flexDirection: 'row', gap: 14, backgroundColor: colors.card, borderRadius: radius.lg, padding: 12, borderWidth: 1, borderColor: '#E2E8DF' },
   photo: { width: 75, height: 75, borderRadius: radius.md, backgroundColor: colors.placeholder },
   info: { flex: 1, justifyContent: 'center', gap: 4 },

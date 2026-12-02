@@ -19,7 +19,7 @@ const ICONS = {
 
 function HeaderTitle({ icon, text, color }) {
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'flex-start' }}>
       <Ionicons name={icon} size={20} color={color} />
       <Text style={{ fontSize: 17, fontWeight: '600', color }}>{text}</Text>
     </View>
@@ -58,11 +58,20 @@ export default function AppNavigator() {
         })}
       >
         <Tab.Screen name="Products" component={ProductsStack} options={{ headerShown: false, tabBarLabel: t('products') }} />
-        <Tab.Screen name="Sales" component={SalesScreen} options={{ title: t('sales'), tabBarLabel: t('sales') }} />
+        <Tab.Screen
+          name="Sales"
+          component={SalesScreen}
+          options={{
+            headerTitleAlign: 'left',
+            headerTitle: () => <HeaderTitle icon="stats-chart-outline" text={t('sales')} color={colors.text} />,
+            tabBarLabel: t('sales'),
+          }}
+        />
         <Tab.Screen
           name="Settings"
           component={ProfileScreen}
           options={{
+            headerTitleAlign: 'left',
             headerTitle: () => <HeaderTitle icon="settings-outline" text={t('settings')} color={colors.text} />,
             tabBarLabel: t('settings'),
           }}

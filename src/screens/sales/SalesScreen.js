@@ -1,7 +1,8 @@
 import { useCallback, useState } from 'react';
 import { View, Text, FlatList, ActivityIndicator, StyleSheet } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
-import { colors } from '../../constants/theme';
+import { useMemo } from 'react';
+import { useTheme } from '../../hooks/ThemeContext';
 import { useAuth } from '../../hooks/AuthContext';
 import { useLanguage } from '../../hooks/LanguageContext';
 import { listSales } from '../../services/products';
@@ -12,6 +13,8 @@ export default function SalesScreen() {
   const [sales, setSales] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const { colors } = useTheme();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
 
   useFocusEffect(
     useCallback(() => {
@@ -73,7 +76,7 @@ export default function SalesScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors) => StyleSheet.create({
   container: { flex: 1, padding: 20, gap: 12, backgroundColor: colors.background },
   error: { color: colors.danger },
   summary: { flexDirection: 'row', gap: 12 },

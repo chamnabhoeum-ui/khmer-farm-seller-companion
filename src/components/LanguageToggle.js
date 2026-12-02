@@ -1,8 +1,11 @@
 import { View, Text, Pressable, StyleSheet } from 'react-native';
-import { colors } from '../constants/theme';
+import { useMemo } from 'react';
+import { useTheme } from '../hooks/ThemeContext';
 import { useLanguage } from '../hooks/LanguageContext';
 
 export default function LanguageToggle() {
+  const { colors } = useTheme();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const { lang, setLang } = useLanguage();
   return (
     <View style={styles.row}>
@@ -15,7 +18,7 @@ export default function LanguageToggle() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors) => StyleSheet.create({
   row: { flexDirection: 'row', alignSelf: 'flex-end', gap: 8 },
   pill: { paddingHorizontal: 14, height: 36, borderRadius: 18, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
   pillOn: { borderColor: colors.primary, backgroundColor: colors.chipGreen },

@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { View, Text, Image, Pressable, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors } from '../constants/theme';
+import { useMemo } from 'react';
+import { useTheme } from '../hooks/ThemeContext';
 import { useLanguage } from '../hooks/LanguageContext';
 
 export default function ShareCard({
@@ -29,6 +30,8 @@ function FullPhoto({ uri, radius = 0 }) {
   return <Image source={{ uri }} style={{ width: '100%', aspectRatio: ratio, borderRadius: radius }} resizeMode="cover" />;
 }
   const { t } = useLanguage();
+  const { colors } = useTheme();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const main = photos[0];
   const rest = photos.slice(1);
   const canAdd = editable && photos.length < 4;
@@ -111,7 +114,7 @@ function FullPhoto({ uri, radius = 0 }) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors) => StyleSheet.create({
   card: { backgroundColor: colors.card, borderRadius: 20, overflow: 'hidden', borderWidth: 1, borderColor: colors.border },
   photo: { width: '100%', height: 220 },
   noPhoto: { backgroundColor: colors.placeholder, alignItems: 'center', justifyContent: 'center', gap: 6 },

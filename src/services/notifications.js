@@ -21,6 +21,7 @@ async function ensurePermission() {
 }
 
 export async function notifyLowStock(title, body) {
+  if (!(await getNotificationsEnabled())) return;
   if (!(await ensurePermission())) return;
   await Notifications.scheduleNotificationAsync({
     content: { title, body },

@@ -6,7 +6,8 @@ import * as Location from 'expo-location';
 import * as ImagePicker from 'expo-image-picker';
 import ShareCard from '../../components/ShareCard';
 import PrimaryButton from '../../components/PrimaryButton';
-import { colors } from '../../constants/theme';
+import { useMemo } from 'react';
+import { useTheme } from '../../hooks/ThemeContext';
 import { useAuth } from '../../hooks/AuthContext';
 import { useLanguage } from '../../hooks/LanguageContext';
 import { photoUrl } from '../../services/products';
@@ -24,6 +25,8 @@ export default function ShareProductScreen({ route }) {
   const [extra, setExtra] = useState([]);
   const [previewUri, setPreviewUri] = useState(null);
   const [ratio, setRatio] = useState(0.7);
+  const { colors } = useTheme();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
 
   useEffect(() => {
     if (place || product.latitude == null) return;
@@ -152,7 +155,7 @@ export default function ShareProductScreen({ route }) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors) => StyleSheet.create({
   container: { padding: 20, gap: 14, backgroundColor: colors.background },
   hint: { fontSize: 14, color: colors.textMuted },
   shot: { backgroundColor: colors.background, padding: 12 },

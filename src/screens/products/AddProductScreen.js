@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { Text, View, Pressable, ScrollView, Image, Alert, StyleSheet } from 'react-native';
 import TextField from '../../components/TextField';
 import PrimaryButton from '../../components/PrimaryButton';
-import { colors } from '../../constants/theme';
+import { useMemo } from 'react';
+import { useTheme } from '../../hooks/ThemeContext';
 import { useAuth } from '../../hooks/AuthContext';
 import { createProduct, uploadPhoto } from '../../services/products';
 import * as ImagePicker from 'expo-image-picker';
@@ -14,6 +15,8 @@ const UNITS = ['kg', 'piece', 'bag', 'bunch'];
 
 function Chips({ options, value, onChange, prefix }) {
   const { t } = useLanguage();
+  const { colors } = useTheme();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   return (
     <View style={styles.chips}>
       {options.map((o) => (
@@ -36,6 +39,8 @@ export default function AddProductScreen({ navigation }) {
   const [photo, setPhoto] = useState(null);
   const [place, setPlace] = useState(null);
   const [description, setDescription] = useState('');
+  const { colors } = useTheme();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
 
   async function save() {
     setError('');
@@ -127,7 +132,7 @@ export default function AddProductScreen({ navigation }) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors) => StyleSheet.create({
   container: { padding: 20, gap: 16, backgroundColor: colors.background },
   label: { fontSize: 13, fontWeight: '600', color: colors.text },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },

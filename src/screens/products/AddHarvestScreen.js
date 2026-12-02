@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { ScrollView, Text, StyleSheet } from 'react-native';
 import TextField from '../../components/TextField';
 import PrimaryButton from '../../components/PrimaryButton';
-import { colors } from '../../constants/theme';
+import { useMemo } from 'react';
+import { useTheme } from '../../hooks/ThemeContext';
 import { useAuth } from '../../hooks/AuthContext';
 import { useLanguage } from '../../hooks/LanguageContext';
 import { addHarvest } from '../../services/products';
@@ -19,6 +20,8 @@ export default function AddHarvestScreen({ route, navigation }) {
   const current = product.stock || 0;
   const amount = parseFloat(qty) || 0;
   const unit = t('unit_' + product.unit);
+  const { colors } = useTheme();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
 
   async function save() {
     setError('');
@@ -46,7 +49,7 @@ export default function AddHarvestScreen({ route, navigation }) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors) => StyleSheet.create({
   container: { padding: 20, gap: 14, backgroundColor: colors.background },
   name: { fontSize: 24, fontWeight: '700', color: colors.text },
   muted: { fontSize: 15, color: colors.textMuted },

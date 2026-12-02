@@ -1,6 +1,7 @@
 import { View, Text, Image, Alert, Linking, ScrollView, StyleSheet } from 'react-native';
 import PrimaryButton from '../../components/PrimaryButton';
-import { colors } from '../../constants/theme';
+import { useMemo } from 'react';
+import { useTheme } from '../../hooks/ThemeContext';
 import { useLanguage } from '../../hooks/LanguageContext';
 import { useCallback, useState } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
@@ -19,6 +20,8 @@ export default function ProductDetailScreen({ route, navigation }) {
     }, [route.params.product.$id])
   );
   const { t } = useLanguage();
+  const { colors } = useTheme();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   
   function confirmDelete() {
     Alert.alert(t('deleteProduct'), `${t('deleteConfirm')} "${product.name}"?`, [
@@ -89,7 +92,7 @@ export default function ProductDetailScreen({ route, navigation }) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors) => StyleSheet.create({
   container: { padding: 20, gap: 12, backgroundColor: colors.background },
   photo: { width: '100%', height: 220, borderRadius: 16 },
   noPhoto: { backgroundColor: colors.placeholder, alignItems: 'center', justifyContent: 'center' },
